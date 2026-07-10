@@ -1,0 +1,140 @@
+services:
+  airflow-init:
+    image: apache/airflow:2.10.2
+
+    container_name: airflow-init
+
+    user: "0:0"
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://admin:admin@postgres:5432/airflow
+
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+
+    volumes:
+      - ../airflow/dags:/opt/airflow/dags
+      - ../airflow/logs:/opt/airflow/logs
+      - ../airflow/plugins:/opt/airflow/plugins
+      - ../airflow/config:/opt/airflow/config
+      - ../spark/apps/batch:/opt/project
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    command:
+    - bash
+    - -c
+    - |
+        airflow db migrate && \
+        airflow users create \
+        --username ${AIRFLOW_USER} \
+        --password ${AIRFLOW_PASSWORD} \
+        --firstname Admin \
+        --lastname User \
+        --role Admin \
+        --email admin@example.com
+
+    restart: "no"
+
+    networks:
+      - pm-network
+
+
+  airflow-webserver:
+    image: apache/airflow:2.10.2
+
+    container_name: airflow-webserver
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+    environment:
+
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://admin:admin@postgres:5432/airflow
+
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+
+    ports:
+      - "${AIRFLOW_WEBSERVER_PORT}:8080"
+
+    volumes:
+      - ../airflow/dags:/opt/airflow/dags
+      - ../airflow/logs:/opt/airflow/logs
+      - ../airflow/plugins:/opt/airflow/plugins
+      - ../airflow/config:/opt/airflow/config
+      - ../spark/apps/batch:/opt/project
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    command: webserver
+
+    restart: unless-stopped
+
+    networks:
+      - pm-network
+
+  airflow-scheduler:
+    image: apache/airflow:2.10.2
+
+    container_name: airflow-scheduler
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://admin:admin@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+
+    volumes:
+      - ../airflow/dags:/opt/airflow/dags
+      - ../airflow/logs:/opt/airflow/logs
+      - ../airflow/plugins:/opt/airflow/plugins
+      - ../airflow/config:/opt/airflow/config
+      - ../spark/apps/batch:/opt/project
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    command: scheduler
+
+    restart: unless-stopped
+
+    networks:
+      - pm-network
+
+  airflow-triggerer:
+    image: apache/airflow:2.10.2
+
+    container_name: airflow-triggerer
+
+    depends_on:
+      airflow-init:
+        condition: service_completed_successfully
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://admin:admin@postgres:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+
+    volumes:
+      - ../airflow/dags:/opt/airflow/dags
+      - ../airflow/logs:/opt/airflow/logs
+      - ../airflow/plugins:/opt/airflow/plugins
+      - ../airflow/config:/opt/airflow/config
+      - ../spark/apps/batch:/opt/project
+      - /var/run/docker.sock:/var/run/docker.sock
+
+    command: triggerer
+
+    restart: unless-stopped
+
+    networks:
+      - pm-network

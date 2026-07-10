@@ -1,0 +1,42 @@
+# =========================
+# Spark & Data Processing
+# =========================
+spark/checkpoint/
+spark-warehouse/
+metastore_db/
+derby.log
+*.crc
+
+# =========================
+# Python & Virtual Environments
+# =========================
+.venv/
+venv/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# =========================
+# Data Files (Local Data)
+# =========================
+*.csv
+*.parquet
+*.json
+*.avro
+*.log
+
+
+
+# =========================
+# IDEs & OS Files
+# =========================
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+
+.ivy2-cache/

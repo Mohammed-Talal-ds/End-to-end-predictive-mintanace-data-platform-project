@@ -1,0 +1,14 @@
+services:
+
+  sensor-simulator:
+
+    build:
+      context: ../simulator
+
+    container_name: sensor-simulator
+
+
+    restart: unless-stopped
+
+    networks:
+      - pm-network

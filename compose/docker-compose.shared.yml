@@ -1,0 +1,74 @@
+# ==========================================================
+# Predictive Maintenance Platform
+# Shared Infrastructure Configuration
+#
+# This file contains reusable infrastructure definitions
+# shared across all compose stacks.
+#
+# It DOES NOT define any services.
+# ==========================================================
+
+name: predictive-maintenance-platform
+
+networks:
+  pm-network:
+    external: true
+    name: predictive-maintenance-network
+
+volumes:
+
+  # ==========================
+  # Core Platform
+  # ==========================
+  postgres_data:
+    name: pm-postgres-data
+
+  kafka_data:
+    name: pm-kafka-data
+
+  minio_data:
+    name: pm-minio-data
+
+  clickhouse_data:
+    name: pm-clickhouse-data
+
+  # ==========================
+  # MLOps
+  # ==========================
+  airflow_logs:
+    name: pm-airflow-logs
+
+  airflow_dags:
+    name: pm-airflow-dags
+
+  airflow_plugins:
+    name: pm-airflow-plugins
+
+  airflow_config:
+    name: pm-airflow-config
+
+  mlflow_data:
+    name: pm-mlflow-data
+
+  # ==========================
+  # Monitoring
+  # ==========================
+  grafana_data:
+    name: pm-grafana-data
+
+  prometheus_data:
+    name: pm-prometheus-data
+
+# ==========================================================
+# Reusable YAML Anchors
+# ==========================================================
+
+x-restart-policy: &restart-policy
+  restart: unless-stopped
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
