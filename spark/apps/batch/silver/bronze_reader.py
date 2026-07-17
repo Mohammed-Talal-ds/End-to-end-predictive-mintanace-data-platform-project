@@ -10,10 +10,6 @@ class BronzeReader:
 
         self.spark = spark
 
-    # ---------------------------------------------------------
-    # Read Entire Bronze Table
-    # ---------------------------------------------------------
-
     def read_table(
         self,
         table_name: str,
@@ -33,9 +29,6 @@ class BronzeReader:
 
         return df
 
-    # ---------------------------------------------------------
-    # Incremental Read
-    # ---------------------------------------------------------
 
     def read_incremental(
         self,

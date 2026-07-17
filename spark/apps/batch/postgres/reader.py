@@ -12,9 +12,6 @@ from logger import logger
 
 
 class PostgresReader:
-    """
-    Reusable PostgreSQL reader for Spark batch jobs.
-    """
 
     def __init__(self, spark: SparkSession):
         self.spark = spark

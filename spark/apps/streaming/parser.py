@@ -5,9 +5,6 @@ from schemas import telemetry_schema
 
 
 def parse_stream(df: DataFrame) -> DataFrame:
-    """
-    Parse Kafka JSON payload into structured columns.
-    """
 
     parsed_df = (
         df.select(

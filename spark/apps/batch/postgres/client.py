@@ -8,17 +8,7 @@ from logger import logger
 
 
 class PostgresClient:
-    """
-    Lightweight PostgreSQL client for executing SQL statements.
 
-    This class is intended for:
-        - UPDATE
-        - INSERT
-        - DELETE
-        - SELECT (small result sets)
-
-    Large datasets should always be read using PostgresReader.
-    """
 
     def __init__(self):
 

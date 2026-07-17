@@ -18,10 +18,7 @@ def main():
     spark = get_spark_session()
 
     # Load metadata once
-    metadata_df = load_machine_metadata(
-        spark,
-        "/opt/spark/apps/streaming/machines.csv"
-    )
+    metadata_df = load_machine_metadata(spark)
 
     logger.info(
         f"Loaded {metadata_df.count()} machine metadata records."

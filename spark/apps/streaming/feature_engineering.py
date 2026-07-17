@@ -37,17 +37,10 @@ class StreamingFeatureEngineer:
 
             engineered = row._asdict()
 
-            #################################################
-            # Time Features
-            #################################################
 
             engineered["hour"] = row.timestamp.hour
             engineered["day_of_week"] = row.timestamp.dayofweek
             engineered["month"] = row.timestamp.month
-
-            #################################################
-            # Sensor Features
-            #################################################
 
             for sensor in SENSOR_COLUMNS:
 
@@ -55,17 +48,13 @@ class StreamingFeatureEngineer:
 
                 history = machine_state[sensor]
 
-                ##############################
-                # Delta
-                ##############################
+
 
                 previous = history[-1] if history else value
 
                 engineered[f"{sensor}_delta"] = value - previous
 
-                ##############################
-                # Rolling Statistics
-                ##############################
+
 
                 window = list(history)
                 window.append(value)
@@ -78,9 +67,7 @@ class StreamingFeatureEngineer:
                     else 0.0
                 )
 
-                ##############################
-                # Update History
-                ##############################
+
 
                 history.append(value)
 

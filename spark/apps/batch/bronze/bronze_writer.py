@@ -5,64 +5,126 @@ from logger import logger
 
 
 class BronzeWriter:
-    """
-    Generic Iceberg writer for Medallion layers.
-    """
 
     def __init__(self, spark):
         self.spark = spark
 
-    def _table_exists(self, namespace: str, table_name: str) -> bool:
-        """
-        Check if an Iceberg table already exists.
-        """
+    def _table_exists(
+        self,
+        namespace: str,
+        table_name: str,
+    ) -> bool:
 
-        full_table_name = f"pm_catalog.{namespace}.{table_name}"
+        full_table = f"pm_catalog.{namespace}.{table_name}"
 
         try:
-            self.spark.table(full_table_name)
+
+            self.spark.table(full_table)
+
             return True
 
         except AnalysisException:
+
             return False
+
+
+    def _create_table(
+        self,
+        df: DataFrame,
+        namespace: str,
+        table_name: str,
+    ):
+
+        full_table = f"pm_catalog.{namespace}.{table_name}"
+
+        writer = (
+
+            df.writeTo(full_table)
+
+            .using("iceberg")
+
+        )
+
+
+
+        if table_name in [
+
+            "telemetry",
+            "maint",
+            "failures",
+
+        ]:
+
+            logger.info(
+                f"Creating '{full_table}' "
+                "partitioned by days(datetime)"
+            )
+
+            (
+
+                writer
+
+                .partitionedBy("days(datetime)")
+
+                .create()
+
+            )
+
+        else:
+
+            logger.info(
+                f"Creating '{full_table}' without partitions"
+            )
+
+            writer.create()
+
+
 
     def write(
         self,
         df: DataFrame,
         namespace: str,
         table_name: str,
-        mode: str = "append"
-    ) -> None:
+        mode: str = "append",
+    ):
 
-        full_table_name = f"pm_catalog.{namespace}.{table_name}"
+        full_table = f"pm_catalog.{namespace}.{table_name}"
 
-        logger.info(f"Writing table: {full_table_name}")
+        logger.info(
+            f"Writing table '{full_table}'"
+        )
+
 
         if not self._table_exists(namespace, table_name):
 
+            self._create_table(
+                df=df,
+                namespace=namespace,
+                table_name=table_name,
+            )
+
             logger.info(
-                f"Table '{full_table_name}' does not exist. Creating Iceberg table."
+                f"Created '{full_table}'"
             )
-
-            (
-                df.writeTo(full_table_name)
-                .using("iceberg")
-                .create()
-            )
-
-            logger.info(f"Table '{full_table_name}' created successfully.")
 
             return
 
         logger.info(
-            f"Table '{full_table_name}' already exists. Using mode '{mode}'."
+            f"Table exists. Writing using mode '{mode}'"
         )
 
         (
+
             df.write
+
             .format("iceberg")
+
             .mode(mode)
-            .save(full_table_name)
+
+            .save(full_table)
+
         )
 
-        logger.info(f"Finished writing '{full_table_name}'.")
+        logger.info(
+            f"Finished writing '{full_table}'"
+        )
